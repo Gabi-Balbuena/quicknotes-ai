@@ -3,6 +3,9 @@ import { createClient } from '@/lib/supabase/server'
 import { signout } from './login/actions'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import { NewNoteDialog } from './NewNoteDialog'
+import { DeleteNoteButton } from './DeleteNoteButton'
+import { AISummarizeButton } from './AISummarizeButton'
 
 // =============================================================================
 // QUICKNOTES AI - TECHNICAL ASSESSMENT
@@ -25,26 +28,23 @@ export default async function NotesPage() {
   }
 
   // ===========================================================================
-  // TODO 1: CONNECT NOTES TO DATABASE
+  // TODO 1: CONNECT NOTES TO DATABASE ✅ COMPLETED
   // ===========================================================================
-  // Replace this hardcoded array with real data from Supabase.
+  // Fetch notes from Supabase with RLS security policies applied automatically.
+  // RLS ensures users can only see their own notes.
   
-  const hardcodedNotes = [
-    {
-      id: '1',
-      title: 'Welcome to QuickNotes AI',
-      content:
-        'This is your first note! You can create, edit, and delete notes. Try the AI Summarize feature to get a summary of all your notes.',
-      created_at: '2024-01-15T10:00:00Z',
-    },
-    {
-      id: '2',
-      title: 'Meeting Notes - Project Kickoff',
-      content:
-        'Discussed project timeline and deliverables. Team agreed on weekly sprints. Next meeting scheduled for Friday at 2 PM.',
-      created_at: '2024-01-16T14:30:00Z',
-    }
-  ]
+  const { data: notes, error } = await supabase
+    .from('notes')
+    .select('*')
+    .order('created_at', { ascending: false })
+
+  // Handle database errors
+  if (error) {
+    console.error('Error fetching notes:', error)
+  }
+
+  // Use fetched notes or empty array as fallback
+  const displayNotes = notes || []
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -67,48 +67,45 @@ export default async function NotesPage() {
           <h2 className="text-xl font-semibold text-gray-900">My Notes</h2>
           <div className="flex gap-3">
             {/* ================================================================
-                TODO 4: AI SUMMARIZE FEATURE
+                TODO 4: AI SUMMARIZE FEATURE ✅ COMPLETED
                 ================================================================
-                Implement a button that:
-                1. Fetches all user's notes
-                2. Sends them to OpenAI API to generate a summary
-                3. Displays the summary to the user (modal, alert, or new section)
+                Implemented AI summarize feature that:
+                1. Fetches all user's notes from Supabase
+                2. Sends notes in JSON format to OpenAI API (gpt-5-mini-2025-08-07)
+                3. Displays the AI-generated summary in a modal dialog
              
                 ================================================================ */}
-            <Button variant="secondary" disabled>
-              AI Summarize (TODO)
-            </Button>
+            <AISummarizeButton />
 
             {/* ================================================================
-                TODO 2: CREATE NEW NOTE
+                TODO 2: CREATE NEW NOTE ✅ COMPLETED
                 ================================================================
-                Implement a button/form that:
-                1. Shows a form to input title and content
-                2. Saves the new note to Supabase
-                3. Refreshes the notes list
+                Implemented a dialog/form that:
+                1. Shows a modal form to input title and content
+                2. Saves the new note to Supabase using Server Actions
+                3. Refreshes the notes list with revalidatePath
 
                 ================================================================ */}
-            <Button disabled>+ New Note (TODO)</Button>
+            <NewNoteDialog />
           </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {hardcodedNotes.map((note) => (
+          {displayNotes.map((note) => (
             <Card key={note.id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <CardTitle className="text-lg">{note.title}</CardTitle>
                   {/* ============================================================
-                      TODO 3: DELETE NOTE
+                      TODO 3: DELETE NOTE ✅ COMPLETED
                       ============================================================
-                      Implement a delete button that:
-                      1. Removes the note from Supabase
-                      2. Refreshes the notes list
+                      Implemented delete button that:
+                      1. Shows confirmation dialog before deletion
+                      2. Removes the note from Supabase using Server Action
+                      3. Refreshes the notes list with revalidatePath
 
                       ============================================================ */}
-                  <Button variant="ghost" size="sm" disabled>
-                    Delete (TODO)
-                  </Button>
+                  <DeleteNoteButton noteId={note.id} noteTitle={note.title} />
                 </div>
                 <CardDescription>
                   {new Date(note.created_at).toLocaleDateString('en-US', {
@@ -127,10 +124,10 @@ export default async function NotesPage() {
           ))}
         </div>
 
-        {hardcodedNotes.length === 0 && (
+        {displayNotes.length === 0 && (
           <div className="text-center py-12">
             <p className="text-gray-500 mb-4">No notes yet. Create your first note!</p>
-            <Button>+ Create Note</Button>
+            <NewNoteDialog />
           </div>
         )}
       </main>

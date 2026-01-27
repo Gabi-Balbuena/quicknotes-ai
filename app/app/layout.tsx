@@ -5,7 +5,7 @@ import './globals.css'
 const inter = Inter({ subsets: ['latin'] })
 
 export const metadata: Metadata = {
-  title: 'QuickNotes AI',
+  title: 'QuickNotes AI v2',
   description: 'AI-powered note-taking application',
 }
 
