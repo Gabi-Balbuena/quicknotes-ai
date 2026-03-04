@@ -5,6 +5,7 @@ node_modules
 
 # Testing
 coverage
+.test-dist
 
 # Next.js
 .next/
@@ -63,3 +64,4 @@ EVALUATOR_*.md
 SCORECARD.md
 SETUP_FOR_DISTRIBUTION.md
 .claude
+
