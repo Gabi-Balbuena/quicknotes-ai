@@ -1,0 +1,17 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "incremental": false,
+    "outDir": ".test-dist",
+    "rootDir": ".",
+    "module": "commonjs",
+    "moduleResolution": "node"
+  },
+  "include": [
+    "lib/notes/http.ts",
+    "lib/notes/http.test.ts",
+    "lib/notes/types.ts",
+    "lib/supabase/types.ts"
+  ]
+}
