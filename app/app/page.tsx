@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import NewNoteForm from './components/NewNoteForm'
 import DeleteNoteButton from './components/DeleteNoteButton'
+import SummarizeButton from './components/SummarizeButton'
 
 // =============================================================================
 // QUICKNOTES AI - TECHNICAL ASSESSMENT
@@ -54,19 +55,6 @@ export default async function NotesPage() {
           <h2 className="text-xl font-semibold text-gray-900">My Notes</h2>
           <div className="flex gap-3">
             {/* ================================================================
-                TODO 4: AI SUMMARIZE FEATURE
-                ================================================================
-                Implement a button that:
-                1. Fetches all user's notes
-                2. Sends them to OpenAI API to generate a summary
-                3. Displays the summary to the user (modal, alert, or new section)
-             
-                ================================================================ */}
-            <Button variant="secondary" disabled>
-              AI Summarize (TODO)
-            </Button>
-
-            {/* ================================================================
                 TODO 2: CREATE NEW NOTE
                 ================================================================
                 Implement a button/form that:
@@ -77,6 +65,10 @@ export default async function NotesPage() {
                 ================================================================ */}
             <NewNoteForm />
           </div>
+        </div>
+
+        <div className="mb-6">
+          <SummarizeButton />
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
