@@ -3,6 +3,8 @@ import { createClient } from '@/lib/supabase/server'
 import { signout } from './login/actions'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
+import NewNoteForm from './components/NewNoteForm'
+import DeleteNoteButton from './components/DeleteNoteButton'
 
 // =============================================================================
 // QUICKNOTES AI - TECHNICAL ASSESSMENT
@@ -24,27 +26,12 @@ export default async function NotesPage() {
     redirect('/login')
   }
 
-  // ===========================================================================
-  // TODO 1: CONNECT NOTES TO DATABASE
-  // ===========================================================================
-  // Replace this hardcoded array with real data from Supabase.
-  
-  const hardcodedNotes = [
-    {
-      id: '1',
-      title: 'Welcome to QuickNotes AI',
-      content:
-        'This is your first note! You can create, edit, and delete notes. Try the AI Summarize feature to get a summary of all your notes.',
-      created_at: '2024-01-15T10:00:00Z',
-    },
-    {
-      id: '2',
-      title: 'Meeting Notes - Project Kickoff',
-      content:
-        'Discussed project timeline and deliverables. Team agreed on weekly sprints. Next meeting scheduled for Friday at 2 PM.',
-      created_at: '2024-01-16T14:30:00Z',
-    }
-  ]
+  // TODO: Add error handling for failed queries (display error message to user)
+  // TODO: Write tests for notes fetching
+  const { data: notes } = await supabase
+    .from('notes')
+    .select('*')
+    .order('created_at', { ascending: false })
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
@@ -88,27 +75,17 @@ export default async function NotesPage() {
                 3. Refreshes the notes list
 
                 ================================================================ */}
-            <Button disabled>+ New Note (TODO)</Button>
+            <NewNoteForm />
           </div>
         </div>
 
         <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {hardcodedNotes.map((note) => (
+          {(notes ?? []).map((note) => (
             <Card key={note.id} className="hover:shadow-lg transition-shadow">
               <CardHeader>
                 <div className="flex items-start justify-between">
                   <CardTitle className="text-lg">{note.title}</CardTitle>
-                  {/* ============================================================
-                      TODO 3: DELETE NOTE
-                      ============================================================
-                      Implement a delete button that:
-                      1. Removes the note from Supabase
-                      2. Refreshes the notes list
-
-                      ============================================================ */}
-                  <Button variant="ghost" size="sm" disabled>
-                    Delete (TODO)
-                  </Button>
+                  <DeleteNoteButton noteId={note.id} />
                 </div>
                 <CardDescription>
                   {new Date(note.created_at).toLocaleDateString('en-US', {
@@ -127,10 +104,10 @@ export default async function NotesPage() {
           ))}
         </div>
 
-        {hardcodedNotes.length === 0 && (
+        {(notes ?? []).length === 0 && (
           <div className="text-center py-12">
             <p className="text-gray-500 mb-4">No notes yet. Create your first note!</p>
-            <Button>+ Create Note</Button>
+            <NewNoteForm />
           </div>
         )}
       </main>
