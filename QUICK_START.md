@@ -117,6 +117,24 @@ docker compose ps
 
 ---
 
+## Running Tests
+
+```bash
+# Run all tests (unit) in isolated Docker test environment
+make test
+
+# Run only unit tests in Docker
+make test-unit
+
+# Start test infrastructure only
+make test-up
+
+# Tear down test environment and volumes
+make test-down
+```
+
+---
+
 ## Troubleshooting
 
 **Can't see what's happening / No logs visible:**
